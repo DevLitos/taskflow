@@ -14,6 +14,9 @@ RUN uv sync --locked --no-install-project
 # Copiar el código fuente del proyecto
 COPY src/ ./src/
 
+# Copiar archivos estáticos del frontend
+COPY static/ ./static/
+
 # Añadir el entorno virtual de uv al PATH para que los ejecutables
 # instalados (como uvicorn) estén disponibles directamente.
 ENV PATH="/app/.venv/bin:$PATH"

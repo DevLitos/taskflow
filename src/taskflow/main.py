@@ -4,6 +4,7 @@ Configura el ciclo de vida (lifespan) y registra los routers de la API.
 """
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from taskflow.api.health import router as health_router
 from taskflow.api.tasks import router as tasks_router
