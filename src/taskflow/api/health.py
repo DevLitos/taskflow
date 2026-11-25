@@ -9,12 +9,6 @@ import psycopg
 router = APIRouter()
 
 
-@router.get("/")
-def read_root():
-    """Comprobación básica de que la API está en funcionamiento."""
-    return {"message": "Running"}
-
-
 @router.get("/health")
 def health_check():
     """Comprobación del estado de salud de la aplicación."""

@@ -99,6 +99,8 @@ This starts:
 - **taskflow-api** on `http://localhost:8000`
 - **taskflow-db** (PostgreSQL 17) with a health check — the API waits until the database is ready.
 
+The `static/` directory is bind-mounted into the API container, so frontend HTML, CSS, and JavaScript changes are available without rebuilding the image. Rebuild the image when changing the backend or Dockerfile.
+
 ### 3b — Run locally (without Docker)
 
 ```bash
@@ -122,7 +124,7 @@ Base URL: `http://localhost:8000`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/` | Root check — returns `{"message": "Running"}` |
+| `GET` | `/` | TaskFlow frontend |
 | `GET` | `/health` | Health check — returns `{"status": "healthy"}` |
 | `GET` | `/db-check` | Database connectivity check |
 

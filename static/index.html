@@ -1,9 +1,74 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>TaskFlow | Mis tareas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "@material/web/": "https://esm.run/@material/web/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
   </head>
-  <body></body>
+
+  <body>
+    <main class="task-app">
+      <section class="task-app__container" aria-labelledby="task-app-title">
+        <header class="task-app__header">
+          <h1 class="task-app__title" id="task-app-title">Mis tareas</h1>
+          <md-filled-button class="task-app__add-button" id="addTaskBtn">
+            Nueva tarea
+          </md-filled-button>
+        </header>
+
+        <md-list
+          class="task-app__list"
+          id="tasksList"
+          aria-label="Lista de tareas"
+        ></md-list>
+      </section>
+
+      <md-dialog class="task-dialog" id="addTaskDialog">
+        <div class="task-dialog__title" slot="headline">Nueva tarea</div>
+
+        <form class="task-dialog__form" id="taskForm" slot="content">
+          <md-filled-text-field
+            class="task-dialog__input"
+            label="Nombre"
+            id="taskName"
+            type="text"
+            required
+          ></md-filled-text-field>
+        </form>
+
+        <div class="task-dialog__actions" slot="actions">
+          <md-text-button
+            class="task-dialog__cancel-button"
+            type="button"
+            onclick="document.getElementById('addTaskDialog').close()"
+          >
+            Cancelar
+          </md-text-button>
+          <md-filled-button
+            class="task-dialog__submit-button"
+            form="taskForm"
+            type="submit"
+          >
+            Crear
+          </md-filled-button>
+        </div>
+      </md-dialog>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
 </html>
