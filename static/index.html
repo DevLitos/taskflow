@@ -1,61 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TaskFlow | Mis tareas</title>
-    <link rel="stylesheet" href="css/styles.css">
-</head>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
 
-<body>
+  <body>
     <div class="app">
-
-        <!-- ============================================================
+      <!-- ============================================================
              SIDEBAR: listado de tareas (siempre visible)
              ============================================================ -->
-        <aside class="sidebar">
-            <header class="sidebar__header">
-                <h1 class="sidebar__title">Mis tareas</h1>
-                <!-- Abre el modal "Crear tarea" -->
-                <button class="button button--primary" type="button" id="open-create-modal">
-                    + Nueva tarea
+      <aside class="sidebar">
+        <header class="sidebar__header">
+          <h1 class="sidebar__title">Mis tareas</h1>
+          <!-- Abre el modal "Crear tarea" -->
+          <button
+            class="button button--primary"
+            type="button"
+            id="open-create-modal"
+          >
+            + Nueva tarea
+          </button>
+        </header>
+
+        <!-- Las tareas se insertan aquí desde JS -->
+        <ul class="task-list" id="task-list">
+          <template id="task-item-template">
+            <li class="task-list__item">
+              <input
+                class="task-list__checkbox"
+                type="checkbox"
+                aria-label="Marcar como completada"
+              />
+              <button class="task-list__select" type="button">
+                Nombre de la tarea
+              </button>
+              <div class="task-list__actions">
+                <button
+                  class="button button--icon"
+                  type="button"
+                  aria-label="Modificar"
+                >
+                  ✎
                 </button>
-            </header>
+                <button
+                  class="remove-button"
+                  type="button"
+                  aria-label="Eliminar"
+                >
+                  ✕
+                </button>
+              </div>
+            </li>
+          </template>
+        </ul>
+      </aside>
 
-            <!-- Las tareas se insertan aquí desde JS -->
-            <ul class="task-list" id="task-list">
-                <!--
-                Estructura de cada tarea (se generará desde JS):
-
-                <li class="task-list__item task-list__item--active">
-                    <button class="task-list__select" type="button">Nombre de la tarea</button>
-                    <div class="task-list__actions">
-                        <button class="button button--icon" type="button" aria-label="Modificar">✎</button>
-                        <button class="button button--icon" type="button" aria-label="Eliminar">✕</button>
-                    </div>
-                </li>
-                -->
-            </ul>
-        </aside>
-
-        <!-- ============================================================
+      <!-- ============================================================
              DETALLE: información de la tarea seleccionada
              ============================================================ -->
-        <main class="detail">
+      <main class="detail">
+        <!-- Estado vacío: se muestra cuando no hay tarea seleccionada -->
+        <p class="detail__empty" id="detail-empty">
+          Selecciona una tarea para ver sus detalles.
+        </p>
 
-            <!-- Estado vacío: se muestra cuando no hay tarea seleccionada -->
-            <p class="detail__empty" id="detail-empty">
-                Selecciona una tarea para ver sus detalles.
-            </p>
-
-            <!-- Contenido: se muestra cuando hay una tarea seleccionada -->
-            <article class="detail__content" id="detail-content" hidden>
-                <h2 class="detail__title" id="detail-title"></h2>
-                <p class="detail__description" id="detail-description"></p>
-            </article>
-        </main>
-
+        <!-- Contenido: se muestra cuando hay una tarea seleccionada -->
+        <article class="detail__content" id="detail-content" hidden>
+          <h2 class="detail__title" id="detail-title"></h2>
+          <p class="detail__status" id="detail-status"></p>
+        </article>
+      </main>
     </div>
 
     <!-- ================================================================
@@ -64,72 +81,82 @@
 
     <!-- MODAL: crear tarea -->
     <dialog class="modal" id="create-modal">
-        <form class="modal__form" id="create-form" method="dialog">
-            <h2 class="modal__title">Nueva tarea</h2>
+      <form class="modal__form" id="create-form" method="dialog">
+        <h2 class="modal__title">Nueva tarea</h2>
 
-            <div class="modal__body">
-                <label class="field">
-                    <span class="field__label">Nombre</span>
-                    <input class="field__input" type="text" name="name" required>
-                </label>
+        <div class="modal__body">
+          <label class="field">
+            <span class="field__label">Nombre</span>
+            <input
+              id="task-name"
+              class="field__input"
+              type="text"
+              name="name"
+              maxlength="200"
+              required
+            />
+          </label>
+        </div>
 
-                <label class="field">
-                    <span class="field__label">Descripción</span>
-                    <textarea class="field__input field__input--textarea" name="description" rows="4"></textarea>
-                </label>
-            </div>
-
-            <footer class="modal__actions">
-                <button class="button" type="button" data-close-modal>Cancelar</button>
-                <button class="button button--primary" type="submit">Crear</button>
-            </footer>
-        </form>
+        <footer class="modal__actions">
+          <button class="button" type="button" data-close-modal>
+            Cancelar
+          </button>
+          <button class="button button--primary" type="submit">Crear</button>
+        </footer>
+      </form>
     </dialog>
 
-    <!-- MODAL: modificar tarea (se rellena con los datos actuales desde JS) -->
+    <!-- MODAL: modificar tarea (se rellena con el nombre actual desde JS) -->
     <dialog class="modal" id="edit-modal">
-        <form class="modal__form" id="edit-form" method="dialog">
-            <h2 class="modal__title">Modificar tarea</h2>
+      <form class="modal__form" id="edit-form" method="dialog">
+        <h2 class="modal__title">Modificar tarea</h2>
 
-            <div class="modal__body">
-                <label class="field">
-                    <span class="field__label">Nombre</span>
-                    <input class="field__input" type="text" name="name" required>
-                </label>
+        <div class="modal__body">
+          <label class="field">
+            <span class="field__label">Nombre</span>
+            <input
+              id="edit-task-name"
+              class="field__input"
+              type="text"
+              name="name"
+              maxlength="200"
+              required
+            />
+          </label>
+        </div>
 
-                <label class="field">
-                    <span class="field__label">Descripción</span>
-                    <textarea class="field__input field__input--textarea" name="description" rows="4"></textarea>
-                </label>
-            </div>
-
-            <footer class="modal__actions">
-                <button class="button" type="button" data-close-modal>Cancelar</button>
-                <button class="button button--primary" type="submit">Guardar</button>
-            </footer>
-        </form>
+        <footer class="modal__actions">
+          <button class="button" type="button" data-close-modal>
+            Cancelar
+          </button>
+          <button class="button button--primary" type="submit">Guardar</button>
+        </footer>
+      </form>
     </dialog>
 
     <!-- MODAL: confirmar eliminación -->
     <dialog class="modal" id="delete-modal">
-        <form class="modal__form" id="delete-form" method="dialog">
-            <h2 class="modal__title">Eliminar tarea</h2>
+      <form class="modal__form" id="delete-form" method="dialog">
+        <h2 class="modal__title">Eliminar tarea</h2>
 
-            <div class="modal__body">
-                <p class="modal__text">
-                    ¿Seguro que quieres eliminar <strong id="delete-task-name"></strong>?
-                    Esta acción no se puede deshacer.
-                </p>
-            </div>
+        <div class="modal__body">
+          <p class="modal__text">
+            ¿Seguro que quieres eliminar
+            <strong id="delete-task-name"></strong>? Esta acción no se puede
+            deshacer.
+          </p>
+        </div>
 
-            <footer class="modal__actions">
-                <button class="button" type="button" data-close-modal>Cancelar</button>
-                <button class="button button--danger" type="submit">Eliminar</button>
-            </footer>
-        </form>
+        <footer class="modal__actions">
+          <button class="button" type="button" data-close-modal>
+            Cancelar
+          </button>
+          <button class="button button--danger" type="submit">Eliminar</button>
+        </footer>
+      </form>
     </dialog>
 
-    <script src="js/app.js"></script>
-</body>
-
+    <script type="module" src="js/app.js"></script>
+  </body>
 </html>
