@@ -97,7 +97,7 @@ def get_task(task_id: int) -> dict | None:
     }
 
 
-def update_task(task_id: int, completed: bool) -> dict | None:
+def update_completed(task_id: int, completed: bool) -> dict | None:
     """Actualiza el estado de una tarea y devuelve la tarea modificada.
 
     Args:
@@ -118,6 +118,39 @@ def update_task(task_id: int, completed: bool) -> dict | None:
                 RETURNING id, name, completed
                 """,
                 (completed, task_id),
+            )
+            row = cur.fetchone()
+
+    if row is None:
+        return None
+
+    return {
+        "id": row[0],
+        "name": row[1],
+        "completed": row[2],
+    }
+
+
+def update_name(task_id: int, name: str) -> dict | None:
+    """Actualiza el nombre de una tarea y devuelve la tarea modificada.
+
+    Args:
+        task_id: Identificador único de la tarea.
+        name: Nuevo nombre descriptivo.
+
+    Returns:
+        Diccionario con los datos actualizados, o None si no existe.
+    """
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE tasks
+                SET name = %s
+                WHERE id = %s
+                RETURNING id, name, completed
+                """,
+                (name, task_id),
             )
             row = cur.fetchone()
 
