@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TaskFlow | Mis tareas</title>
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/modals.css" />
   </head>
 
   <body>
@@ -12,17 +14,11 @@
       <!-- ============================================================
              SIDEBAR: listado de tareas (siempre visible)
              ============================================================ -->
-      <aside class="sidebar">
+      <div class="sidebar">
         <header class="sidebar__header">
           <h1 class="sidebar__title">Mis tareas</h1>
-          <!-- Abre el modal "Crear tarea" -->
-          <button
-            class="button button--primary"
-            type="button"
-            id="open-create-modal"
-          >
-            + Nueva tarea
-          </button>
+          <hr class="sidebar__divider" />
+          
         </header>
 
         <!-- Las tareas se insertan aquí desde JS -->
@@ -34,46 +30,26 @@
                 type="checkbox"
                 aria-label="Marcar como completada"
               />
-              <button class="task-list__select" type="button">
+              <a class="task-list__select">
                 Nombre de la tarea
-              </button>
+              </a>
               <div class="task-list__actions">
-                <button
-                  class="button button--icon"
-                  type="button"
-                  aria-label="Modificar"
-                >
-                  ✎
+                <button class="button button--icon" type="button"aria-label="Modificar">
+                  ✏️  
                 </button>
-                <button
-                  class="remove-button"
-                  type="button"
-                  aria-label="Eliminar"
-                >
-                  ✕
+                <button class="remove-button" type="button" aria-label="Eliminar">
+                  🗑️
                 </button>
+                
               </div>
+              
             </li>
           </template>
         </ul>
-      </aside>
-
-      <!-- ============================================================
-             DETALLE: información de la tarea seleccionada
-             ============================================================ -->
-      <main class="detail">
-        <!-- Estado vacío: se muestra cuando no hay tarea seleccionada -->
-        <p class="detail__empty" id="detail-empty">
-          Selecciona una tarea para ver sus detalles.
-        </p>
-
-        <!-- Contenido: se muestra cuando hay una tarea seleccionada -->
-        <article class="detail__content" id="detail-content" hidden>
-          <h2 class="detail__title" id="detail-title"></h2>
-          <p class="detail__status" id="detail-status"></p>
-        </article>
-      </main>
-    </div>
+        <button class="button button--primary" type="button" id="open-create-modal">
+            + Nueva tarea
+          </button>
+      </div>
 
     <!-- ================================================================
          MODALES (usan el elemento nativo <dialog>)
