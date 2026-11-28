@@ -12,7 +12,9 @@ const editNameInput = document.getElementById('edit-task-name')
 let editingTaskId = null
 
 // Crear tarea con los datos del modal
-async function submitCreateForm() {
+async function submitCreateForm(event) {
+  // Evita que method="dialog" cierre el modal antes de saber si la API respondió bien
+  event.preventDefault()
   const taskName = taskNameInput.value.trim()
 
   try {
@@ -32,7 +34,9 @@ export function openEditModal(task) {
 }
 
 // Modificar el nombre de la tarea con los datos del modal
-async function submitEditForm() {
+async function submitEditForm(event) {
+  // Evita que method="dialog" cierre el modal antes de saber si la API respondió bien
+  event.preventDefault()
   const taskName = editNameInput.value.trim()
 
   try {

@@ -8,8 +8,9 @@ WORKDIR /app
 # Copiar solo la configuración del proyecto primero para aprovechar
 # la caché de capas de Docker al instalar dependencias.
 COPY pyproject.toml uv.lock ./
-# Instalar dependencias respetando el lockfile (sin instalar el proyecto aún)
-RUN uv sync --locked --no-install-project
+# Instalar dependencias respetando el lockfile (sin instalar el proyecto aún).
+# --no-dev excluye las dependencias de desarrollo (pytest, httpx2).
+RUN uv sync --locked --no-install-project --no-dev
 
 # Copiar el código fuente del proyecto
 COPY src/ ./src/

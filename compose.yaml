@@ -5,6 +5,8 @@
 
 services:
   api:
+    # Construye la imagen desde el Dockerfile del proyecto y la etiqueta como taskflow:1.0.
+    build: .
     image: taskflow:1.0
     container_name: taskflow-api
     ports:

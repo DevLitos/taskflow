@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
+[![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
 </div>
 
@@ -30,6 +30,8 @@
 | **DB Driver** | psycopg 3 (binary) |
 | **Validation** | Pydantic v2 |
 | **Server** | Uvicorn |
+| **Frontend** | HTML, CSS & vanilla JavaScript |
+| **Testing** | Pytest |
 | **Packaging** | uv |
 | **Containers** | Docker + Docker Compose |
 
@@ -51,8 +53,18 @@ taskflow/
 │   │   └── task.py           # Pydantic request/response models
 │   └── services/
 │       └── task_service.py   # Business logic & SQL queries
+├── static/                   # Frontend served by FastAPI at /
+│   ├── index.html
+│   ├── css/                  # Styles (base, task list, modals)
+│   └── js/
+│       ├── app.js            # Entry point
+│       ├── api.js            # fetch() calls to the API
+│       ├── tasksController.js # Renders the list & handles task actions
+│       └── modalActions.js   # Create / edit dialogs
+├── tests/
+│   └── test_health.py        # Pytest endpoint test
 ├── compose.yaml              # Docker Compose orchestration
-├── Dockerfile                # Multi-stage build with uv
+├── Dockerfile                # API image built with uv
 ├── pyproject.toml            # Project metadata & dependencies
 ├── uv.lock                   # Deterministic dependency lock
 ├── .env                      # Environment variables (not tracked)
@@ -88,12 +100,11 @@ POSTGRES_PASSWORD=your_secure_password
 ### 3a — Run with Docker Compose (recommended)
 
 ```bash
-# Build the image
-docker build -t taskflow:1.0 .
-
-# Start all services
-docker compose up -d
+# Build the image and start all services
+docker compose up -d --build
 ```
+
+Then open [`http://localhost:8000`](http://localhost:8000) in your browser.
 
 This starts:
 - **taskflow-api** on `http://localhost:8000`
@@ -135,7 +146,8 @@ Base URL: `http://localhost:8000`
 | `POST` | `/tasks` | Create a new task | `201 Created` |
 | `GET` | `/tasks` | List all tasks | `200 OK` |
 | `GET` | `/tasks/{task_id}` | Get a task by ID | `200 OK` |
-| `PATCH` | `/tasks/{task_id}` | Update task completion status | `200 OK` |
+| `PATCH` | `/tasks/{task_id}/completed` | Update task completion status | `200 OK` |
+| `PATCH` | `/tasks/{task_id}/name` | Rename a task | `200 OK` |
 | `DELETE` | `/tasks/{task_id}` | Delete a task | `204 No Content` |
 
 ### Request & Response Examples
@@ -174,8 +186,10 @@ curl http://localhost:8000/tasks
 
 #### Update task status
 
+The body is the new boolean value as raw JSON.
+
 ```bash
-curl -X PATCH http://localhost:8000/tasks/1 \
+curl -X PATCH http://localhost:8000/tasks/1/completed \
   -H "Content-Type: application/json" \
   -d 'true'
 ```
@@ -187,6 +201,26 @@ curl -X PATCH http://localhost:8000/tasks/1 \
   "completed": true
 }
 ```
+
+#### Rename a task
+
+The body is the new name as a raw JSON string (1–200 characters).
+
+```bash
+curl -X PATCH http://localhost:8000/tasks/1/name \
+  -H "Content-Type: application/json" \
+  -d '"Buy fruit"'
+```
+
+```json
+{
+  "id": 1,
+  "name": "Buy fruit",
+  "completed": true
+}
+```
+
+Both `PATCH` endpoints and `GET`/`DELETE /tasks/{task_id}` return `404 Not Found` if the task does not exist.
 
 #### Delete a task
 
@@ -220,19 +254,15 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 ## 🐳 Docker
 
-### Build the image
-
-```bash
-docker build -t taskflow:1.0 .
-```
-
 ### Full stack with Compose
 
+`compose.yaml` builds the API image (`taskflow:1.0`) from the `Dockerfile`, so no separate `docker build` is needed.
+
 ```bash
-docker compose up -d      # Start
-docker compose logs -f     # Follow logs
-docker compose down        # Stop
-docker compose down -v     # Stop and remove volumes
+docker compose up -d --build  # Build & start
+docker compose logs -f        # Follow logs
+docker compose down           # Stop
+docker compose down -v        # Stop and remove volumes
 ```
 
 | Service | Container | Port |
@@ -260,9 +290,19 @@ uv add <package>
 
 ---
 
-## 📄 License
+## 🧪 Tests
 
-This project is licensed under the [MIT License](LICENSE).
+The test suite uses **Pytest** with FastAPI's `TestClient`. It checks that `GET /health` returns `200` and `{"status": "healthy"}`.
+
+```bash
+# Install dependencies (includes pytest and httpx2 from the dev group)
+uv sync
+
+# Run the tests
+uv run pytest
+```
+
+The test does not need PostgreSQL: `TestClient` is used without a `with` block, so the app's lifespan (which creates the tables) is not executed.
 
 ---
 

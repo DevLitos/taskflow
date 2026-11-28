@@ -10,5 +10,8 @@ wheels/
 # Virtual environments
 .venv
 
+# Pytest
+.pytest_cache/
+
 prueba-tecnica-fullstack.pdf
 HTML-TO-API-METHOD.md
